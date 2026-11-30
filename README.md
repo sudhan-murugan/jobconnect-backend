@@ -4,7 +4,7 @@
 
 REST API for **JobConnect**, a job portal where recruiters post jobs and job seekers search and apply.
 
-> **Status:** Phase 7 (testing). Authentication with role-based access, job posting and search, applications with PDF resumes, recruiter applicant review and user profiles, documented in Swagger and covered by 108 automated tests; features are added phase by phase (see [Roadmap](#roadmap)).
+> **Status:** Phase 8 (deployment): Docker and Render configuration ready. Authentication with role-based access, job posting and search, applications with PDF resumes, recruiter applicant review and user profiles, documented in Swagger and covered by 108 automated tests; features are added phase by phase (see [Roadmap](#roadmap)).
 
 Frontend repo: [jobconnect-frontend](https://github.com/sudhan-murugan/jobconnect-frontend)
 
@@ -19,7 +19,7 @@ Frontend repo: [jobconnect-frontend](https://github.com/sudhan-murugan/jobconnec
 - **API docs:** OpenAPI 3 + Swagger UI
 - **Security:** Helmet (HTTP headers), CORS allow-list, rate limiting on login/register
 - **Testing:** Jest + Supertest, with an in-memory MongoDB (mongodb-memory-server); GitHub Actions CI
-- **Planned:** Docker
+- **Deployment:** Docker, Render (Blueprint in `render.yaml`), MongoDB Atlas
 
 ## Getting started
 
@@ -191,6 +191,41 @@ npm run test:coverage   # plus a coverage report
 
 The test script runs Jest with `node --experimental-vm-modules`. The MongoDB driver loads Node's `os` module with a dynamic `import()`, which Jest only supports with that flag; without it, the driver can't connect inside tests.
 
+## Deployment
+
+The API runs as a Docker container on [Render](https://render.com) with a [MongoDB Atlas](https://www.mongodb.com/atlas) database. Both have free tiers.
+
+### 1. Database: MongoDB Atlas
+
+1. Create a free **M0** cluster (AWS, Singapore `ap-southeast-1` is closest to Render's Singapore region).
+2. **Database Access:** add a database user with a long generated password.
+3. **Network Access:** allow `0.0.0.0/0`. Render's free tier has no fixed outgoing IP address, so access is protected by the database user's password instead.
+4. **Connect > Drivers:** copy the connection string and add the database name before the `?`:
+   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/jobconnect?retryWrites=true&w=majority`
+
+### 2. API: Render
+
+1. In the Render dashboard: **New > Blueprint**, pick this repository. Render reads `render.yaml` and creates the `jobconnect-api` web service (Docker, free plan, Singapore).
+2. When asked, enter `MONGODB_URI` (from Atlas) and `CORS_ORIGIN` (the frontend's URL, e.g. `https://jobconnect.onrender.com`). `JWT_SECRET` is generated for you.
+3. Render builds the Dockerfile and deploys. Check `https://<your-api>.onrender.com/health` and `/api/docs`.
+
+Every push to `main` redeploys automatically.
+
+### 3. Demo data (optional)
+
+Run the seed script from your machine against the Atlas database:
+
+```bash
+MONGODB_URI="mongodb+srv://...atlas.../jobconnect?..." npm run seed
+```
+
+### Notes
+
+- **Free tier sleep:** Render stops free services after 15 minutes without traffic; the next request wakes them in about a minute. The frontend allows for this (longer timeouts and a "waking up" notice).
+- **Run the container locally** (requires Docker): `docker build -t jobconnect-api .` then `docker run -p 5000:5000 --env-file .env jobconnect-api`.
+- **The image** is built from `node:24-slim`, installs only production dependencies (`npm ci --omit=dev`), runs as the non-root `node` user and has a health check. Tests, docs and secrets are kept out by `.dockerignore`.
+- **Production behaviour:** stricter rate limit (20 login/register attempts per 15 minutes), hidden error details, `trust proxy` for correct client IPs behind Render's proxy, and graceful shutdown on `SIGTERM` during redeploys.
+
 ## Project structure
 
 ```
@@ -206,6 +241,8 @@ src/
   validators/   express-validator rules for request bodies, params and queries (common.js: shared rules)
   app.js        builds the Express app (no network port; easy to test)
   server.js     connects to MongoDB, then starts listening
+Dockerfile      production container image
+render.yaml     Render Blueprint (service, region, environment variables)
 scripts/
   seed.js       demo data
   samplePdf.js  builds small PDF resumes for the demo data

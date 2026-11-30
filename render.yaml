@@ -1,0 +1,23 @@
+# Render Blueprint: describes the API service so Render can create it for you.
+# In the Render dashboard: New > Blueprint > pick this repository.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: jobconnect-api
+    runtime: docker # builds the Dockerfile in this repo
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # MongoDB Atlas connection string. `sync: false` = Render asks you for
+      # the value when creating the service; it is never stored in this file.
+      - key: MONGODB_URI
+        sync: false
+      # Render generates a long random secret for signing login tokens.
+      - key: JWT_SECRET
+        generateValue: true
+      # The frontend's URL, e.g. https://jobconnect.onrender.com (comma-separate several).
+      - key: CORS_ORIGIN
+        sync: false

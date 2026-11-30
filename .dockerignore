@@ -1,0 +1,15 @@
+# Keep the image small and free of secrets: only what the Dockerfile needs.
+node_modules
+npm-debug.log*
+.env
+.env.*
+.git
+.github
+coverage
+tests
+jest.config.js
+*.md
+Dockerfile
+.dockerignore
+.vscode
+.qodo

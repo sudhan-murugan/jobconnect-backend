@@ -24,10 +24,26 @@ const openapi = {
   info: {
     title: 'JobConnect API',
     version: '1.0.0',
-    description:
-      'REST API for JobConnect, a job portal where recruiters post jobs and job seekers search and apply.\n\n' +
-      '**Authentication:** call `POST /api/auth/login` (or register), copy the `token`, click **Authorize** and paste it. ' +
-      'Demo accounts (after `npm run seed`): `demo.recruiter@example.com` / `Demo1234` and `demo.seeker@example.com` / `Demo1234`.',
+    description: [
+      'REST API for JobConnect, a job portal where recruiters post jobs and job seekers search and apply.',
+      'Live website: [jobconnect-cvu9.onrender.com](https://jobconnect-cvu9.onrender.com) · ' +
+        'Source: [backend](https://github.com/sudhan-murugan/jobconnect-backend), ' +
+        '[frontend](https://github.com/sudhan-murugan/jobconnect-frontend)',
+      '### Try it',
+      '1. Open **Auth → POST /api/auth/login**, click **Try it out** and log in with a demo account ' +
+        '(password `Demo1234`): `demo.recruiter@example.com` or `demo.seeker@example.com`.',
+      '2. Copy the `token` from the response, click **Authorize** (top right) and paste it.',
+      '3. Every request now sends `Authorization: Bearer <token>`.',
+      '### Errors',
+      'Errors are JSON: `{ "message": "...", "details": [{ "field", "message" }] }` (`details` only for validation errors). ' +
+        '400 invalid input · 401 not logged in or bad token · 403 wrong role or not the owner · 404 not found · ' +
+        '409 duplicate (email, application) · 413 file too large · 429 too many login attempts.',
+    ].join('\n\n'),
+    contact: { name: 'Source code on GitHub', url: 'https://github.com/sudhan-murugan/jobconnect-backend' },
+  },
+  externalDocs: {
+    description: 'README: setup, architecture and deployment',
+    url: 'https://github.com/sudhan-murugan/jobconnect-backend#readme',
   },
   tags: [
     { name: 'Health', description: 'Service status' },

@@ -4,7 +4,11 @@
 
 REST API for **JobConnect**, a job portal where recruiters post jobs and job seekers search and apply.
 
-> **Status:** Phase 8 (deployment): Docker and Render configuration ready. Authentication with role-based access, job posting and search, applications with PDF resumes, recruiter applicant review and user profiles, documented in Swagger and covered by 108 automated tests; features are added phase by phase (see [Roadmap](#roadmap)).
+> **Live:** API https://jobconnect-api-st5u.onrender.com · Swagger docs https://jobconnect-api-st5u.onrender.com/api/docs · Website https://jobconnect-cvu9.onrender.com
+>
+> Hosted on Render's free tier: after 15 idle minutes the first request takes up to a minute while the server wakes up.
+
+> **Status:** Phase 8 (deployment) complete. Authentication with role-based access, job posting and search, applications with PDF resumes, recruiter applicant review and user profiles, documented in Swagger and covered by 108 automated tests; features are added phase by phase (see [Roadmap](#roadmap)).
 
 Frontend repo: [jobconnect-frontend](https://github.com/sudhan-murugan/jobconnect-frontend)
 
@@ -262,5 +266,5 @@ tests/
 5. ✅ Applications: apply with resume, recruiter review
 6. ✅ Profile and UI polish
 7. ✅ Testing: Jest + Supertest, in-memory MongoDB, CI
-8. Deployment: Docker, Render, MongoDB Atlas
+8. ✅ Deployment: Docker, Render, MongoDB Atlas
 9. Documentation
